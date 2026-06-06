@@ -1,178 +1,65 @@
-import { useState } from "react"
 import { Helmet } from "react-helmet-async"
+import WorkflowAtlas from "./WorkflowAtlas"
 import {
   ArrowUpRight,
   Hammer,
   Building2,
-  Box,
-  Cog,
+  ClipboardCheck,
+  DraftingCompass,
+  Factory,
+  FileSearch,
+  Gauge,
+  Wrench,
   CheckCircle2,
 } from "lucide-react"
 
 const contactHref =
-  "mailto:hello@sphyra.ai?subject=Hardware%20design%20loop%20for%20Sphyra"
+  "mailto:hello@sphyra.ai?subject=Engineering%20services%20inquiry%20for%20Sphyra"
 
-const workflowColumns = [
+const services = [
   {
-    label: "Design",
-    items: [
-      {
-        title: "CAD Compiler",
-        body: "We translate prompts, sketches, and reference geometry into parametric CAD in minutes. Built on a code-native modeling kernel.",
-      },
-      {
-        title: "Spec Generator",
-        body: "Feed your requirements and our models will convert them into manufacturable designs in hours, not weeks.",
-      },
-      {
-        title: "Toolchain Native",
-        body: "Engineering tools are complex for a reason. We are not reinventing the wheel: all of our designs can be exported to STEP, SolidWorks, and Fusion.",
-      },
-    ],
+    title: "Mechanical Design & Product Engineering",
+    icon: DraftingCompass,
+    body: "Mechanical systems, machinery, mechanisms, enclosures, equipment, CAD models, drawings, and manufacturable designs.",
+    items: ["CAD models and drawings", "Equipment and mechanisms", "DFM/DFA review"],
   },
   {
-    label: "Review",
-    items: [
-      {
-        title: "Let machines do what they do best",
-        body: "Because our designs are backed by structured code, LLMs can understand them deeply, searching for failure modes and cross-referencing datasheets for ground truth.",
-      },
-      {
-        title: "Human-in-the-loop verification",
-        body: "Every design is reviewed by experienced engineers to ensure safety, compliance, and manufacturability before production.",
-      },
-    ],
-  },
-  {
-    label: "Manufacture",
-    items: [
-      {
-        title: "BOM Compiler",
-        body: "Match each component to an item from vetted suppliers and fabricators, with real-time cost and availability information.",
-      },
-      {
-        title: "Instant Quote",
-        body: "Get real-time feedback on manufacturing, assembly, and component cost, for each of your custom designs.",
-      },
-      {
-        title: "DFM Native",
-        body: "The routing and layout engine optimizes structure, thermals, and cost, then pushes the job straight to our fab network.",
-      },
-    ],
-  },
-]
-
-const verticals = [
-  {
-    id: "construction",
-    label: "Construction",
+    title: "MEP & Building Systems Engineering",
     icon: Building2,
-    headline: "Build-ready CAD, from package to handoff.",
-    body: "Drawings, schedules, services, and fabrication rules become coordinated assemblies — with clash notes, shop views, and install-ready packages.",
-    artifacts: ["Native CAD", "Shop views", "Install notes", "Handoff"],
+    body: "HVAC, electrical, plumbing, fire protection, lighting, low-voltage systems, and facility infrastructure.",
+    items: ["HVAC and plumbing", "Power and lighting", "Facility infrastructure"],
   },
   {
-    id: "machines",
-    label: "Machine & Factory Design",
-    icon: Box,
-    headline: "Machine cells from requirements to production CAD.",
-    body: "Process specs, equipment envelopes, utility loads, and guarding rules become coordinated machine and cell layouts without manual rebuilds.",
-    artifacts: ["Editable CAD", "Cell layout", "Utility routes", "Build handoff"],
+    title: "Modeling, Simulation & Analysis",
+    icon: Gauge,
+    body: "FEA, CFD, thermal analysis, structural analysis, energy modeling, vibration, and performance optimization.",
+    items: ["FEA and CFD", "Thermal and vibration", "Performance optimization"],
   },
   {
-    id: "custom-hardware",
-    label: "Custom Hardware",
-    icon: Cog,
-    headline: "Brackets, mechanisms, and assemblies, fabricated.",
-    body: "Mounts, housings, fixtures, end effectors, test rigs, and prototype assemblies — designed, simulated, and routed to a manufacturing partner.",
-    artifacts: ["STEP / Native", "Drawings", "Simulation", "Parts in hand"],
+    title: "Industrial & Process Engineering",
+    icon: Factory,
+    body: "Plant layouts, process systems, piping, utilities, material handling, equipment integration, and production support.",
+    items: ["Plant and cell layouts", "Piping and utilities", "Equipment integration"],
+  },
+  {
+    title: "Building CAD Design & Documentation",
+    icon: ClipboardCheck,
+    body: "CAD design for building layouts, assemblies, envelopes, details, coordination models, drawing sets, and design documentation.",
+    items: ["Building CAD models", "Drawing sets and details", "Design coordination"],
+  },
+  {
+    title: "Prototyping & Manufacturing Support",
+    icon: Wrench,
+    body: "Prototype development, DFM/DFA, tooling, fixtures, vendor coordination, test builds, and production readiness.",
+    items: ["Prototype packages", "Tooling and fixtures", "Vendor coordination"],
+  },
+  {
+    title: "Owner's Engineering & Technical Consulting",
+    icon: FileSearch,
+    body: "Feasibility studies, design reviews, technical due diligence, project planning, specifications, and independent engineering support.",
+    items: ["Feasibility studies", "Design reviews", "Independent advice"],
   },
 ]
-
-const constructionSteps = [
-  {
-    title: "Read the project",
-    body: "Drawings, markups, schedules, site notes, and constraints become a structured engineering brief.",
-  },
-  {
-    title: "Find design gaps",
-    body: "Missing dimensions, compliance risks, and service clashes are flagged as RFIs before the wrong model gets built.",
-  },
-  {
-    title: "Generate the assembly",
-    body: "Approved interfaces, service space, and build rules turn into a coordinated, editable CAD option.",
-  },
-  {
-    title: "Apply build rules",
-    body: "Framing, supports, penetrations, access panels, and material details are applied consistently across variants.",
-  },
-  {
-    title: "Coordinate services",
-    body: "MEP, fire, and access routes follow the real geometry. Clash-aware alternatives are produced in-line.",
-  },
-  {
-    title: "Hand off for fabrication",
-    body: "Native CAD, shop views, install notes, and BOM context — packaged for the fabricator and the field.",
-  },
-]
-
-const machineSteps = [
-  {
-    title: "Read the brief",
-    body: "Process specs, floor plans, equipment datasheets, throughput targets, and operator notes become a structured brief.",
-  },
-  {
-    title: "Check constraints",
-    body: "Clearance conflicts, utility gaps, reach limits, and safety risks surface before days of modeling are spent.",
-  },
-  {
-    title: "Generate the cell",
-    body: "Approved envelopes become editable CAD: equipment placement, operator zones, service corridors, and anchors.",
-  },
-  {
-    title: "Apply machine rules",
-    body: "Base frames, guards, brackets, anchor plates, cable trays, pneumatic manifolds, and access panels — added consistently.",
-  },
-  {
-    title: "Route utilities",
-    body: "Power, controls, pneumatics, coolant, extraction, and data are routed around equipment, not around afterthought.",
-  },
-  {
-    title: "Hand off for build",
-    body: "Native CAD, fabrication views, anchor plans, utility schedules, install notes, and BOM-ready context.",
-  },
-]
-
-const verticalSteps: Record<string, { title: string; body: string }[]> = {
-  construction: constructionSteps,
-  machines: machineSteps,
-  "custom-hardware": [
-    {
-      title: "Read the request",
-      body: "Sketches, envelopes, datasheets, load cases, and target processes are turned into a structured engineering brief.",
-    },
-    {
-      title: "Generate the part",
-      body: "Parametric CAD with the right features, fasteners, and tolerances — built for the manufacturing process you'll use.",
-    },
-    {
-      title: "Simulate",
-      body: "FEA, modal, thermal, and motion checks against the real geometry. Risk items are listed, not hidden.",
-    },
-    {
-      title: "Apply DFM",
-      body: "Wall thickness, draft, radii, hole prep, and process-specific rules applied for machining, sheet, casting, or additive.",
-    },
-    {
-      title: "Quote and route",
-      body: "Vendor quotes pulled inside the loop. Lead time, cost, and capacity tradeoffs are visible before commit.",
-    },
-    {
-      title: "Manufacture",
-      body: "Native CAD, drawings, STEP, BOM, and inspection criteria sent to fabrication. Parts arrive on a workbench.",
-    },
-  ],
-}
 
 const engagements = [
   {
@@ -180,28 +67,28 @@ const engagements = [
     body: "One contained design loop: a bracket, fixture, housing, mount, or single-part subsystem.",
     items: ["Design intake", "CAD package", "Simulation notes", "Review handoff"],
     price: "$10,000",
-    suffix: "+ fab cost",
+    suffix: "starting at",
   },
   {
     title: "Medium",
     body: "A multi-part hardware package: a mechanism, sensor housing, fixture set, or prototype assembly.",
     items: ["System CAD", "Simulation pass", "Drawings", "Supplier notes"],
     price: "$20,000",
-    suffix: "+ fab cost",
+    suffix: "starting at",
   },
   {
     title: "Large",
-    body: "Advanced design loops for machine cells, production-intent hardware, test rigs, or qualified assemblies.",
-    items: ["DFM package", "Vendor handoff", "Install notes", "Test support"],
+    body: "Advanced design loops for machine cells, facility systems, production-intent hardware, or test rigs.",
+    items: ["DFM package", "Design reviews", "Project support", "Test support"],
     price: "$50,000",
-    suffix: "+ fab cost",
+    suffix: "starting at",
   },
   {
     title: "Enterprise",
-    body: "Continuous design-loop capacity across teams, programs, and product lines with priority routing.",
-    items: ["Dedicated channel", "Portfolio support", "Priority reviews", "Ramp documentation"],
+    body: "Continuous engineering capacity across teams, programs, facilities, and product lines.",
+    items: ["Dedicated channel", "Portfolio support", "Priority reviews", "Standards support"],
     price: "Contact us",
-    suffix: "for pricing",
+    suffix: "for program support",
   },
 ]
 
@@ -218,8 +105,8 @@ function Header() {
           </span>
         </a>
         <nav className="hidden items-center gap-7 font-mono text-[11px] uppercase tracking-[0.16em] text-gray-500 md:flex">
-          <a className="hover:text-white" href="#verticals">
-            Practice
+          <a className="hover:text-white" href="#services">
+            Services
           </a>
           <a className="hover:text-white" href="#workflow">
             Workflow
@@ -247,14 +134,13 @@ function Hero() {
       className="mx-auto max-w-[1180px] px-4 pb-12 pt-16 sm:px-6 sm:pb-16 sm:pt-20 lg:px-8"
     >
       <div>
-        <p className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-gray-500">
-          SPHYRA, INC.
-        </p>
-        <h1 className="text-5xl font-normal leading-[0.95] tracking-tight text-white sm:text-6xl md:text-7xl lg:whitespace-nowrap lg:text-[5.25rem] xl:text-[6.25rem]">
-          The AI Engineering Firm.
+        <h1 className="max-w-6xl text-2xl font-light leading-[1.1] tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[2.75rem] xl:text-[3.25rem]">
+          <span className="block">Engineering Services</span>
+          <span className="block">Contract R&amp;D</span>
+          <span className="block">Manufacturing</span>
         </h1>
-        <p className="mt-8 text-2xl leading-[1.2] text-gray-400 sm:text-3xl lg:whitespace-nowrap lg:text-[1.875rem] xl:text-[2.125rem]">
-          Advanced Engineering Services, Contract R&amp;D, and Manufacturing.
+        <p className="mt-4 text-lg leading-[1.2] text-gray-400 sm:text-xl lg:text-[1.375rem]">
+          Accelerated with AI
         </p>
       </div>
       <div className="mt-10 border-t border-white/10 pt-8">
@@ -264,9 +150,9 @@ function Hero() {
             a half-finished model. Describe what should change.
           </p>
           <p>
-            Sphyra returns CAD, simulation evidence, review notes, and a
-            manufacturing-ready package — with parts routed to a vetted vendor
-            base.
+            Sphyra returns CAD, analysis evidence, review notes, and
+            supplier-ready documentation for engineering, vendor coordination,
+            or construction-phase support.
           </p>
         </div>
       </div>
@@ -275,7 +161,7 @@ function Hero() {
           href={contactHref}
           className="inline-flex items-center gap-2 bg-white px-5 py-3 font-mono text-[11px] uppercase tracking-[0.16em] text-black hover:bg-gray-200"
         >
-          Start an engagement
+          Start a project
           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
         </a>
         <a
@@ -289,153 +175,67 @@ function Hero() {
   )
 }
 
-function Verticals() {
-  const [activeId, setActiveId] = useState(verticals[0].id)
-  const active = verticals.find((v) => v.id === activeId) ?? verticals[0]
-  const steps = verticalSteps[active.id]
-  const ActiveIcon = active.icon
-
+function Services() {
   return (
     <section
-      id="verticals"
+      id="services"
       className="mx-auto max-w-[1180px] px-4 py-14 sm:px-6 lg:px-8"
     >
-      <div className="grid gap-8 border-y border-white/10 py-10 lg:grid-cols-[0.64fr_0.36fr] lg:items-end">
+      <div className="grid gap-8 border-y border-white/10 py-10 lg:grid-cols-[0.56fr_0.44fr] lg:items-end">
         <div>
           <p className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-gray-500">
-            Practice
+            Services
           </p>
           <h2 className="text-5xl font-normal leading-[0.96] text-white sm:text-7xl lg:text-[5.7rem]">
-            Hardware, end to end.
+            Design-first engineering support.
           </h2>
         </div>
-        <p className="text-2xl leading-8 text-gray-500 lg:text-right">
-          Design. Simulate. Manufacture.
-        </p>
       </div>
 
-      <div className="mt-10 flex gap-3 overflow-x-auto pb-2">
-        {verticals.map((vertical) => {
-          const Icon = vertical.icon
-          const isActive = vertical.id === active.id
+      <div className="mt-10 grid gap-px border border-white/10 bg-white/10 md:grid-cols-2 lg:grid-cols-3">
+        {services.map((service, index) => {
+          const Icon = service.icon
+
           return (
-            <button
-              key={vertical.id}
-              type="button"
-              onClick={() => setActiveId(vertical.id)}
-              className={`inline-flex min-h-14 shrink-0 items-center gap-3 border px-5 font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
-                isActive
-                  ? "border-white bg-white text-black"
-                  : "border-white/10 bg-transparent text-gray-500 hover:border-white/30 hover:text-white"
+            <article
+              key={service.title}
+              className={`flex min-h-[22rem] flex-col bg-[#050505] p-6 ${
+                index === services.length - 1 ? "lg:col-span-3 lg:min-h-0" : ""
               }`}
             >
-              <Icon className="h-4 w-4" strokeWidth={1.6} />
-              {vertical.label}
-            </button>
+              <div className="flex items-center justify-between gap-4">
+                <Icon className="h-5 w-5 text-gray-400" strokeWidth={1.6} />
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gray-600">
+                  {String(index + 1).padStart(2, "0")}
+                </p>
+              </div>
+              <h3 className="mt-8 text-2xl leading-tight text-white">
+                {service.title}
+              </h3>
+              <p className="mt-4 text-sm leading-6 text-gray-500">
+                {service.body}
+              </p>
+              <ul className="mt-auto space-y-2 pt-8 text-sm text-gray-300">
+                {service.items.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-gray-500"
+                      strokeWidth={1.6}
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
           )
         })}
-      </div>
-
-      <div className="mt-10 grid gap-10 lg:grid-cols-[0.44fr_1fr]">
-        <div className="space-y-5">
-          <div className="flex items-center gap-3 text-white">
-            <ActiveIcon className="h-5 w-5" strokeWidth={1.6} />
-            <p className="font-mono text-xs uppercase tracking-[0.16em]">
-              {active.label}
-            </p>
-          </div>
-          <h3 className="text-3xl leading-tight text-white sm:text-4xl">
-            {active.headline}
-          </h3>
-          <p className="text-base leading-7 text-gray-400">{active.body}</p>
-          <div className="border-t border-white/10 pt-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gray-600">
-              Deliverables
-            </p>
-            <ul className="mt-3 space-y-2 text-sm text-gray-300">
-              {active.artifacts.map((artifact) => (
-                <li key={artifact} className="flex items-start gap-2">
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-gray-500"
-                    strokeWidth={1.6}
-                  />
-                  <span>{artifact}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="grid gap-px border border-white/10 bg-white/10 md:grid-cols-2">
-          {steps.map((step, index) => (
-            <article
-              key={step.title}
-              className="flex flex-col bg-[#050505] p-6"
-            >
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-gray-600">
-                {String(index + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
-              </p>
-              <h4 className="mt-4 text-xl leading-tight text-white">
-                {step.title}
-              </h4>
-              <p className="mt-3 text-sm leading-6 text-gray-500">
-                {step.body}
-              </p>
-            </article>
-          ))}
-        </div>
       </div>
     </section>
   )
 }
 
 function Workflow() {
-  return (
-    <section
-      id="workflow"
-      className="mx-auto max-w-[1180px] px-4 py-16 sm:px-6 lg:px-8"
-    >
-      <div className="grid gap-8 border-y border-white/10 py-10 lg:grid-cols-[0.64fr_0.36fr] lg:items-end">
-        <div>
-          <p className="mb-8 font-mono text-xs uppercase tracking-[0.2em] text-gray-500">
-            Workflow
-          </p>
-          <h2 className="text-5xl font-normal leading-[0.96] text-white sm:text-6xl">
-            From language to manufacturing.
-          </h2>
-        </div>
-        <p className="text-xl leading-8 text-gray-500 lg:text-right">
-          Our hardware is designed as parametric models AI agents understand —
-          exported seamlessly to your existing toolchain.
-        </p>
-      </div>
-
-      <div className="mt-12 grid gap-px border border-white/10 bg-white/10 md:grid-cols-3">
-        {workflowColumns.map((column) => (
-          <div
-            key={column.label}
-            className="flex flex-col bg-[#050505]"
-          >
-            <div className="border-b border-white/10 px-7 py-5 text-center">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-gray-400">
-                {column.label}
-              </p>
-            </div>
-            <div className="flex flex-col gap-8 px-7 py-8 font-mono text-sm leading-6 text-gray-400">
-              {column.items.map((item) => (
-                <p key={item.title}>
-                  <span className="font-semibold uppercase tracking-[0.08em] text-white">
-                    {item.title}:
-                  </span>{" "}
-                  {item.body}
-                </p>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
+  return <WorkflowAtlas />
 }
 
 function Engagements() {
@@ -446,9 +246,9 @@ function Engagements() {
     >
       <div className="mx-auto max-w-[1180px]">
         <p className="mx-auto mb-16 max-w-4xl text-center font-mono text-2xl leading-snug text-black sm:text-3xl">
-          Whether you're iterating a fixture, simulating a load case, or
-          routing a pilot run, Sphyra takes the loop and returns a
-          ready-to-build package — with parts available on the other side.
+          Whether you're scoping an MEP package, designing a fixture,
+          simulating a load case, or preparing a supplier-ready prototype,
+          Sphyra takes the engineering loop and returns a clear design package.
         </p>
 
         <div className="border border-black/35">
@@ -510,7 +310,7 @@ function Footer() {
         </div>
         <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gray-600">
           <p>sphyra.ai</p>
-          <p className="mt-2">Design / Simulation / Manufacturing</p>
+          <p className="mt-2">Design / Analysis / Project Support</p>
           <p className="mt-2 text-gray-700">
             &copy; Sphyra, Inc. All rights reserved.
           </p>
@@ -522,9 +322,9 @@ function Footer() {
 
 export default function App() {
   const title =
-    "sphyra.ai — AI engineers for hardware design, simulation, and manufacturing"
+    "sphyra.ai - AI-accelerated engineering design services"
   const description =
-    "Sphyra is an AI engineering service firm. We design, simulate, and manufacture hardware end-to-end — across construction, machine cells, and custom assemblies."
+    "Sphyra is an AI-accelerated engineering service firm for mechanical design, MEP, simulation, industrial engineering, project support, prototyping, and owner's engineering."
 
   return (
     <div className="min-h-screen bg-[#050505] font-sans text-white">
@@ -544,7 +344,7 @@ export default function App() {
       <Header />
       <main>
         <Hero />
-        <Verticals />
+        <Services />
         <Workflow />
         <Engagements />
       </main>
